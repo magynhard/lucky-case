@@ -1,17 +1,11 @@
+import { createRequire } from 'node:module';
+import { describe, it, expect, beforeEach } from 'vitest';
+
+const require = createRequire(import.meta.url);
 const LuckyCase = require('../src/lucky-case/lucky-case.js');
 const InvalidCaseError = require('../src/lucky-case/custom-errors/invalid-case-error');
-
-
-// extend Object to filter
-Object.filter = function( obj, predicate) {
-    let result = {}, key;
-    for (key in obj) {
-        if (obj.hasOwnProperty(key) && !predicate(obj[key])) {
-            result[key] = obj[key];
-        }
-    }
-    return result;
-};
+const InvalidConstantError = require('../src/lucky-case/custom-errors/invalid-constant-error');
+const pkg = require('../package.json');
 
 
 //----------------------------------------------------------------------------------------------------
@@ -22,13 +16,13 @@ describe('String', function () {
     it('has not been monkey patched by LuckyCase', function () {
         expect(() => {
             "string".toSnakeCase()
-        }).toThrowError(TypeError);
+        }).toThrow(TypeError);
         expect(() => {
             "string".toCapital()
-        }).toThrowError(TypeError);
+        }).toThrow(TypeError);
         expect(() => {
             "string".toWordCase()
-        }).toThrowError(TypeError);
+        }).toThrow(TypeError);
     });
 });
 
@@ -1299,7 +1293,7 @@ describe('LuckyCase', function () {
         it('into fantasia', function () {
             expect(() => {
                 LuckyCase.convertCase('snake_case', 'FANTASIA_CASE');
-            }).toThrowError(InvalidCaseError);
+            }).toThrow(InvalidCaseError);
         });
     });
     
@@ -1473,7 +1467,7 @@ describe('LuckyCase._isCaseMatch', function () {
 
         expect(() => {
             LuckyCase._isCaseMatch('string', '__proto__');
-        }).toThrowError(InvalidCaseError);
+        }).toThrow(InvalidCaseError);
         expect(Object.getOwnPropertyDescriptor(Object.prototype, 'lastIndex')).toEqual(descriptor);
     });
 });
@@ -1606,6 +1600,321 @@ describe('LuckyCase', function () {
                 expect(!LuckyCase.isCapital(sample, true)).toEqual(true);
                 expect(LuckyCase.isDecapitalized(sample, true)).toEqual(true);
             }
+        });
+    });
+});
+
+//----------------------------------------------------------------------------------------------------
+
+describe('LuckyCase status-quo extended coverage', function () {
+    it('getVersion matches package.json version and _version', function () {
+        expect(LuckyCase.getVersion()).toEqual(pkg.version);
+        expect(LuckyCase.getVersion()).toEqual(LuckyCase._version);
+    });
+
+    describe('static constants', function () {
+        it('defines all 12 CASES as RegExp instances', function () {
+            const expectedKeys = [
+                'SNAKE_CASE',
+                'UPPER_SNAKE_CASE',
+                'PASCAL_CASE',
+                'CAMEL_CASE',
+                'DASH_CASE',
+                'UPPER_DASH_CASE',
+                'TRAIN_CASE',
+                'WORD_CASE',
+                'UPPER_WORD_CASE',
+                'CAPITAL_WORD_CASE',
+                'SENTENCE_CASE',
+                'MIXED_CASE',
+            ];
+            expect(Object.keys(LuckyCase.CASES)).toEqual(expectedKeys);
+            for (const key of expectedKeys) {
+                expect(LuckyCase.CASES[key] instanceof RegExp).toEqual(true);
+            }
+        });
+
+        it('defines all 3 FORMATS as RegExp instances', function () {
+            const expectedKeys = ['CAPITAL', 'UPPER_CASE', 'LOWER_CASE'];
+            expect(Object.keys(LuckyCase.FORMATS)).toEqual(expectedKeys);
+            for (const key of expectedKeys) {
+                expect(LuckyCase.FORMATS[key] instanceof RegExp).toEqual(true);
+            }
+        });
+
+        it('defines all 15 string constants', function () {
+            const constants = [
+                'SNAKE_CASE',
+                'UPPER_SNAKE_CASE',
+                'PASCAL_CASE',
+                'CAMEL_CASE',
+                'DASH_CASE',
+                'UPPER_DASH_CASE',
+                'TRAIN_CASE',
+                'WORD_CASE',
+                'UPPER_WORD_CASE',
+                'CAPITAL_WORD_CASE',
+                'SENTENCE_CASE',
+                'MIXED_CASE',
+                'CAPITAL',
+                'UPPER_CASE',
+                'LOWER_CASE',
+            ];
+            for (const name of constants) {
+                expect(LuckyCase[name]).toEqual(name);
+            }
+        });
+    });
+
+    describe('LuckyCase.case extended', function () {
+        it('rejects prefixed underscores when allow_prefixed_underscores is false', function () {
+            expect(LuckyCase.case('_snake_case', false)).toEqual(null);
+            expect(LuckyCase.case('__PascalCase', false)).toEqual(null);
+            expect(LuckyCase.case('___UPPER_SNAKE', false)).toEqual(null);
+        });
+
+        it('respects priority order for multi-match strings', function () {
+            expect(LuckyCase.case('validformultiple')).toEqual('SNAKE_CASE');
+            expect(LuckyCase.case('UPPER')).toEqual('UPPER_SNAKE_CASE');
+            expect(LuckyCase.case('Single')).toEqual('PASCAL_CASE');
+        });
+
+        it('handles empty, underscores-only, and single-character edge cases', function () {
+            expect(LuckyCase.case('')).toEqual(null);
+            expect(LuckyCase.case('___')).toEqual(null);
+            expect(LuckyCase.case('a')).toEqual('MIXED_CASE');
+            expect(LuckyCase.case('A')).toEqual('TRAIN_CASE');
+        });
+    });
+
+    describe('LuckyCase.cases extended', function () {
+        it('returns null for invalid, empty, and underscores-only strings', function () {
+            expect(LuckyCase.cases('$$$')).toEqual(null);
+            expect(LuckyCase.cases('')).toEqual(null);
+            expect(LuckyCase.cases('___')).toEqual(null);
+        });
+
+        it('excludes MIXED_CASE when another case matches and keeps it when alone', function () {
+            expect(LuckyCase.cases('snake_case_string')).toEqual(['SNAKE_CASE']);
+            expect(LuckyCase.cases('mixed_Case-string')).toEqual(['MIXED_CASE']);
+        });
+
+        it('handles single-character strings', function () {
+            expect(LuckyCase.cases('a')).toEqual(['MIXED_CASE']);
+            expect(LuckyCase.cases('A')).toEqual(['TRAIN_CASE', 'CAPITAL_WORD_CASE']);
+        });
+
+        it('respects allow_prefixed_underscores flag', function () {
+            expect(LuckyCase.cases('_lotofcases', true).sort()).toEqual(
+                ['SNAKE_CASE', 'DASH_CASE', 'CAMEL_CASE', 'WORD_CASE'].sort()
+            );
+            expect(LuckyCase.cases('_lotofcases', false)).toEqual(null);
+        });
+    });
+
+    describe('LuckyCase.convertCase extended', function () {
+        it('accepts case-insensitive case_type names', function () {
+            expect(LuckyCase.convertCase('ExampleString', 'snake_case')).toEqual('example_string');
+            expect(LuckyCase.convertCase('ExampleString', 'Snake_Case')).toEqual('example_string');
+            expect(LuckyCase.convertCase('ExampleString', 'UPPER_DASH_CASE')).toEqual('EXAMPLE-STRING');
+            expect(LuckyCase.convertCase('ExampleString', 'train_case')).toEqual('Example-String');
+        });
+
+        it('throws InvalidCaseError with helpful message for invalid case_type', function () {
+            let caught = null;
+            try {
+                LuckyCase.convertCase('snake_case', 'FANTASIA_CASE');
+            } catch (err) {
+                caught = err;
+            }
+            expect(caught instanceof Error).toEqual(true);
+            expect(caught instanceof InvalidCaseError).toEqual(true);
+            expect(caught.name).toEqual('InvalidCaseError');
+            expect(caught.message).toContain('Invalid case type');
+            expect(caught.message).toContain('SNAKE_CASE');
+            expect(caught.message).toContain('MIXED_CASE');
+        });
+    });
+
+    describe('LuckyCase.isValidCaseType extended', function () {
+        it('rejects lowercase and inherited prototype keys', function () {
+            expect(LuckyCase.isValidCaseType('snake_case')).toEqual(false);
+            expect(LuckyCase.isValidCaseType('__proto__')).toEqual(false);
+            expect(LuckyCase.isValidCaseType('toString')).toEqual(false);
+            expect(LuckyCase.isValidCaseType('constructor')).toEqual(false);
+        });
+    });
+
+    describe('LuckyCase.isValidCaseString extended', function () {
+        it('handles prefixed underscores, empty string, and numbers-only', function () {
+            expect(LuckyCase.isValidCaseString('_snake_case')).toEqual(true);
+            expect(LuckyCase.isValidCaseString('___PascalCase')).toEqual(true);
+            expect(LuckyCase.isValidCaseString('')).toEqual(false);
+            expect(LuckyCase.isValidCaseString('1234')).toEqual(false);
+        });
+    });
+
+    describe('toUpperCase / isUpperCase / toLowerCase / isLowerCase', function () {
+        it('converts and checks standard, mixed, numeric, and Unicode strings', function () {
+            expect(LuckyCase.toUpperCase('Hello_World-1')).toEqual('HELLO_WORLD-1');
+            expect(LuckyCase.toUpperCase('äöü')).toEqual('ÄÖÜ');
+            expect(LuckyCase.toUpperCase('straße')).toEqual('STRASSE');
+            expect(LuckyCase.isUpperCase('HELLO_WORLD-1')).toEqual(true);
+            expect(LuckyCase.isUpperCase('Hello_World')).toEqual(false);
+            expect(LuckyCase.isUpperCase('123')).toEqual(true);
+            expect(LuckyCase.isUpperCase('ÄÖÜ')).toEqual(true);
+
+            expect(LuckyCase.toLowerCase('Hello_World-1')).toEqual('hello_world-1');
+            expect(LuckyCase.toLowerCase('ÄÖÜ')).toEqual('äöü');
+            expect(LuckyCase.isLowerCase('hello_world-1')).toEqual(true);
+            expect(LuckyCase.isLowerCase('Hello_World')).toEqual(false);
+            expect(LuckyCase.isLowerCase('123')).toEqual(true);
+            expect(LuckyCase.isLowerCase('äöü')).toEqual(true);
+        });
+    });
+
+    describe('all 12 is*Case checkers with allow_prefixed_underscores', function () {
+        const samples = [
+            ['isSnakeCase', '_snake_case_string'],
+            ['isUpperSnakeCase', '__UPPER_SNAKE_CASE_STRING'],
+            ['isPascalCase', '___PascalCaseString'],
+            ['isCamelCase', '_camelCaseString'],
+            ['isDashCase', '__dash-case-string'],
+            ['isUpperDashCase', '___UPPER-DASH-CASE-STRING'],
+            ['isTrainCase', '_Train-Case-String'],
+            ['isWordCase', '__word case string'],
+            ['isUpperWordCase', '___UPPER WORD CASE'],
+            ['isCapitalWordCase', '_Capital Word Case'],
+            ['isSentenceCase', '__Sentence case string'],
+            ['isMixedCase', '___mixed_Case-string'],
+        ];
+
+        for (const [method, sample] of samples) {
+            it(`${method} honors allow_prefixed_underscores default, true, and false`, function () {
+                expect(LuckyCase[method](sample)).toEqual(true);
+                expect(LuckyCase[method](sample, true)).toEqual(true);
+                expect(LuckyCase[method](sample, false)).toEqual(false);
+            });
+        }
+    });
+
+    describe('toCapital / capitalize / decapitalize / isCapital / isCapitalized / isNotCapital / isDecapitalized edge cases', function () {
+        it('returns empty string for empty input', function () {
+            expect(LuckyCase.toCapital('')).toEqual('');
+            expect(LuckyCase.capitalize('')).toEqual('');
+            expect(LuckyCase.decapitalize('')).toEqual('');
+        });
+
+        it('respects default skip_prefixed_underscores = false on decapitalize', function () {
+            expect(LuckyCase.decapitalize('_Capital')).toEqual('_Capital');
+            expect(LuckyCase.decapitalize('Capital')).toEqual('capital');
+        });
+
+        it('checks isCapital, isCapitalized, isNotCapital, and isDecapitalized with default and true flags', function () {
+            expect(LuckyCase.isCapital('_Capital')).toEqual(true);
+            expect(LuckyCase.isCapital('_capital')).toEqual(true);
+            expect(LuckyCase.isCapitalized('_Capital')).toEqual(true);
+            expect(LuckyCase.isCapitalized('_capital')).toEqual(true);
+
+            expect(LuckyCase.isNotCapital('capital')).toEqual(true);
+            expect(LuckyCase.isNotCapital('Capital')).toEqual(false);
+            expect(LuckyCase.isNotCapital('_capital')).toEqual(false);
+            expect(LuckyCase.isNotCapital('_capital', true)).toEqual(true);
+            expect(LuckyCase.isNotCapital('_Capital', true)).toEqual(false);
+            expect(LuckyCase.isDecapitalized('_capital', true)).toEqual(true);
+        });
+    });
+
+    describe('constantize / deconstantize error and custom function cases', function () {
+        it('throws ReferenceError when constantize target does not exist', function () {
+            expect(() => {
+                LuckyCase.constantize('definitely_missing_global_constant_xyz');
+            }).toThrow(ReferenceError);
+        });
+
+        it('throws InvalidConstantError for non-function inputs in deconstantize', function () {
+            for (const bad of ['str', 123, {}, null]) {
+                let caught = null;
+                try {
+                    LuckyCase.deconstantize(bad);
+                } catch (err) {
+                    caught = err;
+                }
+                expect(caught instanceof Error).toEqual(true);
+                expect(caught instanceof InvalidConstantError).toEqual(true);
+                expect(caught.name).toEqual('InvalidConstantError');
+            }
+        });
+
+        it('throws InvalidCaseError for invalid case_type in deconstantize', function () {
+            function MyTempFunc() {}
+            expect(() => {
+                LuckyCase.deconstantize(MyTempFunc, 'FANTASIA_CASE');
+            }).toThrow(InvalidCaseError);
+        });
+
+        it('deconstantizes custom named functions', function () {
+            function MyCustomHelper() {}
+            expect(LuckyCase.deconstantize(MyCustomHelper)).toEqual('myCustomHelper');
+            expect(LuckyCase.deconstantize(MyCustomHelper, LuckyCase.SNAKE_CASE)).toEqual('my_custom_helper');
+        });
+    });
+
+    describe('helper methods', function () {
+        it('cutUnderscoresAtStart strips only leading underscores', function () {
+            expect(LuckyCase.cutUnderscoresAtStart('___hello')).toEqual('hello');
+            expect(LuckyCase.cutUnderscoresAtStart('hello')).toEqual('hello');
+            expect(LuckyCase.cutUnderscoresAtStart('___')).toEqual('');
+            expect(LuckyCase.cutUnderscoresAtStart('')).toEqual('');
+            expect(LuckyCase.cutUnderscoresAtStart('a_b_c')).toEqual('a_b_c');
+        });
+
+        it('getUnderscoresAtStart returns only leading underscores', function () {
+            expect(LuckyCase.getUnderscoresAtStart('___hello')).toEqual('___');
+            expect(LuckyCase.getUnderscoresAtStart('hello')).toEqual('');
+            expect(LuckyCase.getUnderscoresAtStart('___')).toEqual('___');
+            expect(LuckyCase.getUnderscoresAtStart('')).toEqual('');
+            expect(LuckyCase.getUnderscoresAtStart('a_b_c')).toEqual('');
+        });
+
+        it('splitCaseString handles numbers, repeated separators, empty strings, and Unicode', function () {
+            expect(LuckyCase.splitCaseString('foo2Bar3')).toEqual(['foo2', 'bar3']);
+            expect(LuckyCase.splitCaseString('foo__bar--baz  qux')).toEqual(['foo', 'bar', 'baz', 'qux']);
+            expect(LuckyCase.splitCaseString('')).toEqual([]);
+            expect(LuckyCase.splitCaseString('überFall_Ärger')).toEqual(['über', 'fall', 'ärger']);
+        });
+    });
+
+    describe('_isCaseMatch extended', function () {
+        it('matches valid CASES and FORMATS', function () {
+            expect(LuckyCase._isCaseMatch('snake_case', LuckyCase.SNAKE_CASE)).toEqual(true);
+            expect(LuckyCase._isCaseMatch('Hello', LuckyCase.CAPITAL)).toEqual(true);
+            expect(LuckyCase._isCaseMatch('HELLO', LuckyCase.UPPER_CASE)).toEqual(true);
+            expect(LuckyCase._isCaseMatch('hello', LuckyCase.LOWER_CASE)).toEqual(true);
+            expect(LuckyCase._isCaseMatch('hello', LuckyCase.CAPITAL)).toEqual(false);
+        });
+
+        it('throws InvalidCaseError for unknown case type', function () {
+            expect(() => {
+                LuckyCase._isCaseMatch('hello', 'NOPE_CASE');
+            }).toThrow(InvalidCaseError);
+        });
+    });
+
+    describe('Unicode / UTF-8 status quo', function () {
+        it('handles German umlauts', function () {
+            expect(LuckyCase.toSnakeCase('ÜberFall')).toEqual('über_fall');
+            expect(LuckyCase.isSnakeCase('über_fall')).toEqual(true);
+            expect(LuckyCase.isUpperSnakeCase('ÜBER_FALL')).toEqual(true);
+            expect(LuckyCase.isPascalCase('ÜberFall')).toEqual(true);
+        });
+
+        it('handles French accents, Greek, and Cyrillic', function () {
+            expect(LuckyCase.isSnakeCase('café_crème')).toEqual(true);
+            expect(LuckyCase.toSnakeCase('ΑλφαΒητα')).toEqual('αλφα_βητα');
+            expect(LuckyCase.isPascalCase('ΑλφαΒητα')).toEqual(true);
+            expect(LuckyCase.toSnakeCase('ПриветМир')).toEqual('привет_мир');
+            expect(LuckyCase.isPascalCase('ПриветМир')).toEqual(true);
         });
     });
 });

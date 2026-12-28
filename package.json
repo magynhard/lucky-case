@@ -1,16 +1,33 @@
 {
   "name": "lucky-case",
-  "version": "1.1.9",
+  "version": "1.2.0",
   "description": "The lucky javascript library to identify and convert strings from any letter case to another",
   "exports": {
-    ".": "./src/lucky-case/lucky-case.js",
-    "./": "./src/lucky-case/",
-    "./string": "./src/lucky-case/string.js"
+    ".": {
+      "types": "./src/lucky-case/lucky-case.d.ts",
+      "default": "./src/lucky-case/lucky-case.js"
+    },
+    "./string": {
+      "types": "./src/lucky-case/string.d.ts",
+      "default": "./src/lucky-case/string.js"
+    },
+    "./": "./src/lucky-case/"
+  },
+  "types": "./src/lucky-case/lucky-case.d.ts",
+  "typesVersions": {
+    "*": {
+      "string": [
+        "src/lucky-case/string.d.ts"
+      ]
+    }
   },
   "main": "src/lucky-case/lucky-case.js",
   "scripts": {
-    "test": "jasmine",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p spec/types/tsconfig.core.json && tsc --noEmit -p spec/types/tsconfig.string.json",
     "build": "node scripts/build.js",
+    "build:release": "node scripts/build.js --bump",
     "doc": "node scripts/doc.js"
   },
   "files": [
@@ -24,14 +41,13 @@
     "url": "git+https://github.com/magynhard/lucky-case.git"
   },
   "devDependencies": {
-    "babel-cli": "^6.26.0",
-    "babel-plugin-transform-es3-member-expression-literals": "^6.22.0",
-    "babel-preset-env": "^1.7.0",
     "chalk": "^4.1.0",
-    "jasmine": "^3.6.3",
     "jsdoc": "^3.6.6",
     "jsdoc-to-markdown": "^6.0.1",
-    "uglify-js": "^3.12.1"
+    "terser": "^5.51.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "javascript",

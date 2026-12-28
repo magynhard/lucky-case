@@ -64,6 +64,11 @@ e.g. isSnakeCase(..) for 'SNAKE_CASE', etc...
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'example'.letterCase();          // => 'SNAKE_CASE'
+'_snake_case'.letterCase(false); // => null
+```
 <a name="String+letterCases"></a>
 
 ### string.letterCases(allow_prefixed_underscores) &rarr; <code>Array.&lt;string&gt;</code> \| <code>null</code>
@@ -73,6 +78,11 @@ Get types of cases of string (keys of LuckyCase.CASES)
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'example'.letterCases();          // => ['SNAKE_CASE', 'CAMEL_CASE', 'DASH_CASE', 'WORD_CASE']
+'_lotofcases'.letterCases(false); // => null
+```
 <a name="String+convertCase"></a>
 
 ### string.convertCase(case_type, preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -83,10 +93,20 @@ Convert a string into the given case type
 | case_type | <code>string</code> |  | can be UPPER_CASE or lower_case, e.g. 'SNAKE_CASE' or 'snake_case' |
 | preserve_prefixed_underscores | <code>boolean</code> | <code>true</code> |  |
 
+**Example**  
+```js
+'some_snake'.convertCase('PASCAL_CASE');        // => 'SomeSnake'
+'_some_snake'.convertCase('CAMEL_CASE', false); // => 'someSnake'
+```
 <a name="String+isValidCaseString"></a>
 
 ### string.isValidCaseString() &rarr; <code>boolean</code>
 Check if the string matches any of the available cases
+**Example**  
+```js
+'snake_case'.isValidCaseString(); // => true
+'$pecial'.isValidCaseString();    // => false
+```
 <a name="String+toUpperCase"></a>
 
 ### string.toUpperCase() &rarr; <code>string</code>
@@ -94,13 +114,17 @@ Convert all characters inside the string
 into upper case
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'THIS-ISANEXAMPLE_STRING'
+'this-isAnExample_string'.toUpperCase(); // => 'THIS-ISANEXAMPLE_STRING'
 ```
 <a name="String+isUpperCase"></a>
 
 ### string.isUpperCase() &rarr; <code>boolean</code>
 Check if all characters inside the string are upper case
+**Example**  
+```js
+'UPPER50984'.isUpperCase(); // => true
+'Upper'.isUpperCase();      // => false
+```
 <a name="String+toLowerCase"></a>
 
 ### string.toLowerCase() &rarr; <code>string</code>
@@ -108,13 +132,17 @@ Convert all characters inside the string
 into lower case
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'this-isanexample_string'
+'this-isAnExample_string'.toLowerCase(); // => 'this-isanexample_string'
 ```
 <a name="String+isLowerCase"></a>
 
 ### string.isLowerCase() &rarr; <code>boolean</code>
 Check if all characters inside the string are lower case
+**Example**  
+```js
+'lower_cheese'.isLowerCase(); // => true
+'Lower'.isLowerCase();        // => false
+```
 <a name="String+toSnakeCase"></a>
 
 ### string.toSnakeCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -127,8 +155,8 @@ into snake case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'this_is_an_example_string'
+'this-isAnExample_string'.toSnakeCase(); // => 'this_is_an_example_string'
+'_ExampleString'.toSnakeCase(false);     // => 'example_string'
 ```
 <a name="String+isSnakeCase"></a>
 
@@ -139,6 +167,11 @@ Check if the string is snake case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'valid_snake_case'.isSnakeCase(); // => true
+'_snake_case'.isSnakeCase(false); // => false
+```
 <a name="String+toUpperSnakeCase"></a>
 
 ### string.toUpperSnakeCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -151,8 +184,8 @@ into upper snake case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'THIS_IS_AN_EXAMPLE_STRING'
+'this-isAnExample_string'.toUpperSnakeCase(); // => 'THIS_IS_AN_EXAMPLE_STRING'
+'_ExampleString'.toUpperSnakeCase(false);     // => 'EXAMPLE_STRING'
 ```
 <a name="String+isUpperSnakeCase"></a>
 
@@ -163,20 +196,25 @@ Check if the string is upper snake case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'UPPER_SNAKE'.isUpperSnakeCase();       // => true
+'_UPPER_SNAKE'.isUpperSnakeCase(false); // => false
+```
 <a name="String+toPascalCase"></a>
 
 ### string.toPascalCase(preserve_prefixed_underscores) &rarr; <code>string</code>
 Convert the string from any case
 into pascal case
 
-| Param | Default |
-| --- | --- |
-| preserve_prefixed_underscores | <code>true</code> | 
+| Param | Type | Default |
+| --- | --- | --- |
+| preserve_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'ThisIsAnExampleString'
+'this-isAnExample_string'.toPascalCase(); // => 'ThisIsAnExampleString'
+'_example_string'.toPascalCase(false);    // => 'ExampleString'
 ```
 <a name="String+isPascalCase"></a>
 
@@ -187,6 +225,11 @@ Check if the string is upper pascal case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'PascalCase'.isPascalCase();       // => true
+'_PascalCase'.isPascalCase(false); // => false
+```
 <a name="String+toCamelCase"></a>
 
 ### string.toCamelCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -199,8 +242,8 @@ into camel case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'thisIsAnExampleString'
+'this-isAnExample_string'.toCamelCase(); // => 'thisIsAnExampleString'
+'_example_string'.toCamelCase(false);    // => 'exampleString'
 ```
 <a name="String+isCamelCase"></a>
 
@@ -211,6 +254,11 @@ Check if the string is camel case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'toCamelCase'.isCamelCase();       // => true
+'_toCamelCase'.isCamelCase(false); // => false
+```
 <a name="String+toDashCase"></a>
 
 ### string.toDashCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -223,8 +271,8 @@ into dash case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'this-is-an-example-string'
+'this-isAnExample_string'.toDashCase(); // => 'this-is-an-example-string'
+'_ExampleString'.toDashCase(false);     // => 'example-string'
 ```
 <a name="String+isDashCase"></a>
 
@@ -235,6 +283,11 @@ Check if the string is dash case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'dash-case'.isDashCase();       // => true
+'_dash-case'.isDashCase(false); // => false
+```
 <a name="String+toUpperDashCase"></a>
 
 ### string.toUpperDashCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -247,8 +300,8 @@ into upper dash case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'THIS-IS-AN-EXAMPLE-STRING'
+'this-isAnExample_string'.toUpperDashCase(); // => 'THIS-IS-AN-EXAMPLE-STRING'
+'_ExampleString'.toUpperDashCase(false);     // => 'EXAMPLE-STRING'
 ```
 <a name="String+isUpperDashCase"></a>
 
@@ -259,6 +312,11 @@ Check if the string is upper dash case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'DASH-CASE'.isUpperDashCase();       // => true
+'_DASH-CASE'.isUpperDashCase(false); // => false
+```
 <a name="String+toTrainCase"></a>
 
 ### string.toTrainCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -271,8 +329,8 @@ into train case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'This-Is-An-Example-String'
+'this-isAnExample_string'.toTrainCase(); // => 'This-Is-An-Example-String'
+'_example_string'.toTrainCase(false);    // => 'Example-String'
 ```
 <a name="String+isTrainCase"></a>
 
@@ -283,6 +341,11 @@ Check if the string is train case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'Train-Case'.isTrainCase();       // => true
+'_Train-Case'.isTrainCase(false); // => false
+```
 <a name="String+toWordCase"></a>
 
 ### string.toWordCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -295,18 +358,23 @@ into word case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'this is an example string'
+'this-isAnExample_string'.toWordCase(); // => 'this is an example string'
+'_ExampleString'.toWordCase(false);     // => 'example string'
 ```
 <a name="String+isWordCase"></a>
 
 ### string.isWordCase(allow_prefixed_underscores) &rarr; <code>boolean</code>
 Check if the string is word case
 
-| Param | Default |
-| --- | --- |
-| allow_prefixed_underscores | <code>true</code> | 
+| Param | Type | Default |
+| --- | --- | --- |
+| allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'word case'.isWordCase();       // => true
+'_word case'.isWordCase(false); // => false
+```
 <a name="String+toUpperWordCase"></a>
 
 ### string.toUpperWordCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -319,18 +387,23 @@ into upper word case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'THIS IS AN EXAMPLE STRING'
+'this-isAnExample_string'.toUpperWordCase(); // => 'THIS IS AN EXAMPLE STRING'
+'_ExampleString'.toUpperWordCase(false);     // => 'EXAMPLE STRING'
 ```
 <a name="String+isUpperWordCase"></a>
 
 ### string.isUpperWordCase(allow_prefixed_underscores) &rarr; <code>boolean</code>
 Check if the string is upper word case
 
-| Param | Default |
-| --- | --- |
-| allow_prefixed_underscores | <code>true</code> | 
+| Param | Type | Default |
+| --- | --- | --- |
+| allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'UPPER WORD CASE'.isUpperWordCase();  // => true
+'_UPPER WORD'.isUpperWordCase(false); // => false
+```
 <a name="String+toCapitalWordCase"></a>
 
 ### string.toCapitalWordCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -343,8 +416,8 @@ into capital word case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'This Is An Example String'
+'this-isAnExample_string'.toCapitalWordCase(); // => 'This Is An Example String'
+'_example_string'.toCapitalWordCase(false);    // => 'Example String'
 ```
 <a name="String+isCapitalWordCase"></a>
 
@@ -355,6 +428,11 @@ Check if the string is capital word case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'Capital Word Case'.isCapitalWordCase();  // => true
+'_Capital Word'.isCapitalWordCase(false); // => false
+```
 <a name="String+toSentenceCase"></a>
 
 ### string.toSentenceCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -367,8 +445,8 @@ into sentence case
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'This is an example string'
+'this-isAnExample_string'.toSentenceCase(); // => 'This is an example string'
+'_example_string'.toSentenceCase(false);    // => 'Example string'
 ```
 <a name="String+isSentenceCase"></a>
 
@@ -379,6 +457,11 @@ Check if the string is sentence case
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'Sentence case string'.isSentenceCase();  // => true
+'_Sentence case'.isSentenceCase(false); // => false
+```
 <a name="String+toCapital"></a>
 
 ### string.toCapital(skip_prefixed_underscores) &rarr; <code>string</code>
@@ -388,6 +471,11 @@ Convert the first character to capital
 | --- | --- | --- |
 | skip_prefixed_underscores | <code>boolean</code> | <code>false</code> | 
 
+**Example**  
+```js
+'example'.toCapital();      // => 'Example'
+'_example'.toCapital(true); // => '_Example'
+```
 <a name="String+capitalize"></a>
 
 ### string.capitalize(skip_prefixed_underscores) &rarr; <code>string</code>
@@ -397,6 +485,11 @@ Convert the first character to capital
 | --- | --- | --- |
 | skip_prefixed_underscores | <code>boolean</code> | <code>false</code> | 
 
+**Example**  
+```js
+'exAmple'.capitalize();      // => 'ExAmple'
+'_exAmple'.capitalize(true); // => '_ExAmple'
+```
 <a name="String+isCapital"></a>
 
 ### string.isCapital(skip_prefixed_underscores) &rarr; <code>boolean</code>
@@ -406,6 +499,11 @@ Check if the strings first character is a capital letter
 | --- | --- | --- |
 | skip_prefixed_underscores | <code>boolean</code> | <code>false</code> | 
 
+**Example**  
+```js
+'Some'.isCapital();       // => true
+'_some'.isCapital(true);  // => false
+```
 <a name="String+isCapitalized"></a>
 
 ### string.isCapitalized(skip_prefixed_underscores) &rarr; <code>boolean</code>
@@ -415,6 +513,11 @@ Check if the strings first character is a capital letter
 | --- | --- | --- |
 | skip_prefixed_underscores | <code>boolean</code> | <code>false</code> | 
 
+**Example**  
+```js
+'Some'.isCapitalized();      // => true
+'_Some'.isCapitalized(true); // => true
+```
 <a name="String+decapitalize"></a>
 
 ### string.decapitalize(skip_prefixed_underscores) &rarr; <code>string</code>
@@ -424,6 +527,11 @@ Convert the first character to lower case
 | --- | --- | --- |
 | skip_prefixed_underscores | <code>boolean</code> | <code>false</code> | 
 
+**Example**  
+```js
+'ExAmple'.decapitalize();      // => 'exAmple'
+'_ExAmple'.decapitalize(true); // => '_exAmple'
+```
 <a name="String+isNotCapital"></a>
 
 ### string.isNotCapital(skip_prefixed_underscores) &rarr; <code>boolean</code>
@@ -433,6 +541,11 @@ Check if the strings first character is a lower letter
 | --- | --- | --- |
 | skip_prefixed_underscores | <code>boolean</code> | <code>false</code> | 
 
+**Example**  
+```js
+'soMe'.isNotCapital();       // => true
+'_some'.isNotCapital(true);  // => true
+```
 <a name="String+isDecapitalized"></a>
 
 ### string.isDecapitalized(skip_prefixed_underscores) &rarr; <code>boolean</code>
@@ -442,6 +555,11 @@ Check if the strings first character is a lower letter
 | --- | --- | --- |
 | skip_prefixed_underscores | <code>boolean</code> | <code>false</code> | 
 
+**Example**  
+```js
+'somE'.isDecapitalized();      // => true
+'_somE'.isDecapitalized(true); // => true
+```
 <a name="String+toMixedCase"></a>
 
 ### string.toMixedCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -456,8 +574,8 @@ The new string is ensured to be different from the input.
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'This-Is_anExample-string'
+'this-isAnExample_string'.toMixedCase(); // => e.g. 'This-Is_anExample-string'
+'_example_string'.toMixedCase(true);     // => e.g. '_Example-STRING'
 ```
 <a name="String+isMixedCase"></a>
 
@@ -468,6 +586,11 @@ Check if the string is a valid mixed case (without special characters!)
 | --- | --- | --- |
 | allow_prefixed_underscores | <code>boolean</code> | <code>true</code> | 
 
+**Example**  
+```js
+'mixed_Case'.isMixedCase();       // => true
+'_mixed_Case'.isMixedCase(false); // => false
+```
 <a name="String+swapCase"></a>
 
 ### string.swapCase(preserve_prefixed_underscores) &rarr; <code>string</code>
@@ -484,8 +607,8 @@ underscore to dash
 
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => 'THIS_ISaNeXAMPLE-STRING'
+'this-isAnExample_string'.swapCase(); // => 'THIS_ISaNeXAMPLE-STRING'
+'_Example-Case'.swapCase(true);       // => '_eXAMPLE_cASE'
 ```
 <a name="String+constantize"></a>
 
@@ -494,7 +617,6 @@ Convert the string from any case
 into pascal case and casts it into a constant
 **Example**  
 ```js
-conversion
-     'this-isAnExample_string' => ThisIsAnExampleString
-     'this/is_an/example_path' => ThisIsAnExamplePath
+'this-isAnExample_string'.constantize(); // => ThisIsAnExampleString
+'this/is_an/example_path'.constantize(); // => ThisIsAnExamplePath
 ```

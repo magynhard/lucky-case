@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="doc/_assets/logo.png" alt="lucky-case logo" width="180" />
+</div>
+
 # lucky-case
 [![npm package](https://img.shields.io/npm/v/lucky-case?color=default&style=plastic&logo=npm&logoColor=red)](https://www.npmjs.com/package/lucky-case)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/magynhard/lucky-case?color=default&label=browser&logo=javascript&style=plastic)](https://github.com/magynhard/lucky-case/releases)
@@ -120,6 +124,23 @@ a                                       // => 'ExampleString'
 b = 'example'
 b.letterCase()                          // => 'SNAKE_CASE'
 b.letterCases()                         // => [ 'SNAKE_CASE', 'CAMEL_CASE', 'DASH_CASE', 'WORD_CASE' ]
+```
+
+### TypeScript
+
+Optional built-in TypeScript definition files (`.d.ts`) are shipped with `lucky-case`. `String.prototype` is only augmented when `lucky-case/string` is explicitly imported.
+
+```typescript
+// Static API (does NOT augment String.prototype)
+import LuckyCase, { type CaseType } from 'lucky-case';
+
+const detected: CaseType | null = LuckyCase.case('snake_case');
+const pascal: string = LuckyCase.toPascalCase('snake_case');
+
+// Opt-in String.prototype augmentation
+import 'lucky-case/string';
+
+const snake: string = 'ExampleString'.toSnakeCase();
 ```
 
 
